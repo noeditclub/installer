@@ -3,7 +3,20 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 [-DryRun] [-Depot URL] [-SansClaude]
 # Téléchargé seul (ligne à coller de la page d'installation) : il récupère install.sh à côté de lui, sur le dépôt public noeditclub/installer.
 # Codes : 0 terminé, 1 échec, 2 action de l'élève requise (accepter la fenêtre d'administrateur, redémarrer, se connecter à GitHub).
-param([switch]$DryRun, [string]$Depot = "", [switch]$SansClaude)
+param([switch]$DryRun, [string]$Depot = "", [switch]$SansClaude, [switch]$Aide)
+if ($Aide -or ($args -contains "--help") -or ($args -contains "-h")) {
+  Write-Host "Installation de Flick sous Windows (dans WSL, un Ubuntu intégré à Windows)."
+  Write-Host ""
+  Write-Host "  powershell -ExecutionPolicy Bypass -File install.ps1 [options]"
+  Write-Host ""
+  Write-Host "Options :"
+  Write-Host "  -DryRun       montre ce qui serait fait, sans rien installer"
+  Write-Host "  -SansClaude   n'installe pas Claude Code"
+  Write-Host "  -Depot X      adresse du code de Flick (réservé à l'équipe)"
+  Write-Host "  -Aide         affiche cette aide"
+  exit 0
+}
+if ($args.Count -gt 0) { Write-Host "Option inconnue : $($args -join ' '). Essaie -Aide."; exit 1 }
 $ErrorActionPreference = "Stop"
 $Distro = "Ubuntu-24.04"
 $Journal = Join-Path $env:USERPROFILE ".flick-installation.log"

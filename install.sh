@@ -14,7 +14,22 @@ while [ $# -gt 0 ]; do
     --dossier) DOSSIER="$2"; shift ;;
     --depot) DEPOT="$2"; shift ;;
     --serveur|--sans-service) ARGS+=("$1") ;;
-    *) echo "Option inconnue : $1" >&2; exit 1 ;;
+    --help|-h)
+      cat <<'AIDE'
+Installation de Flick (Mac, Linux, Windows via WSL).
+
+  bash install.sh [options]
+
+Options :
+  --dry-run        montre ce qui serait fait, sans rien installer
+  --dossier DIR    dossier où mettre Flick (par défaut ~/Flick)
+  --depot X        adresse ou chemin du code de Flick (réservé à l'équipe)
+  --sans-service   n'installe pas le démarrage automatique de Retours
+  --serveur        installation sur un serveur loué
+  --help           affiche cette aide
+AIDE
+      exit 0 ;;
+    *) echo "Option inconnue : $1 (essaie --help)" >&2; exit 1 ;;
   esac
   shift
 done
