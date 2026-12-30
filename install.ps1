@@ -47,7 +47,10 @@ if ($liste -notmatch [regex]::Escape($Distro)) {
   } else {
     & wsl.exe --install -d $Distro --no-launch | Out-Null
   }
-  ActionEleve "WSL est installé. Redémarre l'ordinateur, puis relance exactement la même commande."
+  # Au premier passage sur un PC neuf, Windows active la virtualisation et demande un redémarrage SANS installer Ubuntu : il n'arrive
+  # qu'au passage suivant, et là aucun redémarrage n'est nécessaire (code de WSL, WslClient.cpp, Install).
+  $liste = Wsl @("--list", "--quiet")
+  if ($liste -notmatch [regex]::Escape($Distro)) { ActionEleve "Windows a préparé le Linux intégré (WSL). Redémarre l'ordinateur, puis relance exactement la même commande." }
 }
 $st = Wsl @("--list", "--verbose")
 if ($st -match "$([regex]::Escape($Distro))\s+\w+\s+1") { Wsl @("--set-version", $Distro, "2") | Out-Null }
@@ -56,6 +59,13 @@ if ($st -match "$([regex]::Escape($Distro))\s+\w+\s+1") { Wsl @("--set-version",
 $user = ($env:USERNAME.ToLower() -replace "[^a-z0-9_-]", "")
 if (-not $user) { $user = "eleve" }
 if ($DryRun) { Dire "[à faire] Utilisateur Linux $user, systemd, puis install.sh"; exit 0 }
+# Virtualisation coupée ou composant manquant : Linux ne démarre pas. Sans ce contrôle, la suite échoue sans dire pourquoi.
+$essai = Wsl @("-d", $Distro, "-u", "root", "--", "true")
+if ($LASTEXITCODE -ne 0) {
+  Noter $essai
+  Dire $essai.Trim()
+  Echec "Le Linux intégré à Windows ne démarre pas (message de Windows ci-dessus). Si tu n'as pas encore redémarré l'ordinateur, fais-le puis relance la même commande. Sinon, la virtualisation est sans doute coupée dans le BIOS (Intel VT-x ou AMD-V)."
+}
 $existe = Wsl @("-d", $Distro, "-u", "root", "--", "id", "-u", $user)
 if ($LASTEXITCODE -ne 0) {
   Dire "Je prépare ton espace Linux…"
