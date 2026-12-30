@@ -25,8 +25,14 @@ function Noter($t) { Add-Content -Path $Journal -Value ("{0} {1}" -f (Get-Date -
 function Echec($t) { Dire $t; Dire "Le détail est dans le journal : $Journal"; exit 1 }
 function ActionEleve($t) { Dire $t; exit 2 }
 function Admin { ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
-# Sortie de wsl.exe en UTF-16 : on la remet en texte lisible.
-function Wsl([string[]]$a) { $o = & wsl.exe @a 2>&1 | Out-String; Noter "wsl $($a -join ' ') -> $LASTEXITCODE"; return ($o -replace "`0", "") }
+# Sortie de wsl.exe en UTF-16 : on la remet en texte lisible. « Continue » le temps de l'appel : sous PowerShell 5.1, avec « Stop », la
+# première ligne d'erreur d'une commande Linux (« id: no such user », attendu à la première installation) arrêterait tout le script.
+function Wsl([string[]]$a) {
+  $ErrorActionPreference = "Continue"
+  $o = & wsl.exe @a 2>&1 | Out-String
+  Noter "wsl $($a -join ' ') -> $LASTEXITCODE"
+  return ($o -replace "`0", "")
+}
 Noter "=== install.ps1 $($args -join ' ')"
 
 # ---- système
